@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="index, follow">
+  <meta name="description" content="rerp — O'zbekiston qushlari katalogi">
+  <meta name="keywords" content="rerp, rerp qushlar">
+  <title>rerp — Qushlar</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+    body { background: #f1f5f9; color: #0f172a; padding: 14px; }
+    .top-bar {
+      position: sticky; top: 0; z-index: 100;
+      background: linear-gradient(135deg, #065f46, #0284c7);
+      padding: 16px; border-radius: 14px; color: white;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.15); margin-bottom: 16px;
+    }
+    .top-bar h1 { font-size: 20px; text-align: center; margin-bottom: 10px; }
+    .search-box { display: flex; gap: 8px; flex-wrap: wrap; max-width: 900px; margin: 0 auto; }
+    .search-box input {
+      flex: 1; min-width: 200px; padding: 11px 14px; border: none;
+      border-radius: 10px; font-size: 15px; outline: none; color: #0f172a;
+    }
+    .search-box select {
+      padding: 11px 12px; border: none; border-radius: 10px;
+      font-size: 14px; background: white; color: #0f172a;
+    }
+    .counter { text-align: center; font-size: 13px; margin-top: 8px; font-weight: bold; }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 15px; max-width: 1300px; margin: 0 auto;
+    }
+    .card {
+      background: white; border-radius: 14px; overflow: hidden;
+      border: 1px solid #cbd5e1; display: flex; flex-direction: column;
+    }
+    .card-img-box {
+      width: 100%; height: 190px; background: #e2e8f0;
+      display: flex; align-items: center; justify-content: center;
+      color: #334155; font-weight: bold; font-size: 16px; text-align: center;
+      overflow: hidden; padding: 8px;
+    }
+    .card-img {
+      width: 100%; height: 100%; object-fit: cover; object-position: top center;
+    }
+    .song-button {
+      display: inline-block; margin-top: 10px; padding: 9px 12px;
+      border: 0; border-radius: 9px; background: #15803d; color: white;
+      font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer;
+    }
+    .song-button:hover { background: #166534; }
+    .song-button:disabled { opacity: .7; cursor: wait; }
+    .song-controls { margin-top: 8px; }
+    .audio-status { margin-top: 6px; font-size: 13px; color: #475569; }
+    .bird-audio { display: block; width: 100%; max-width: 420px; margin-top: 8px; }
+    .card { cursor: pointer; }
+    .detail-modal {
+      position: fixed; inset: 0; z-index: 200; display: flex;
+      align-items: center; justify-content: center; padding: 18px;
+      background: rgba(15, 23, 42, 0.78);
+    }
+    .detail-modal[hidden] { display: none; }
+    .modal-panel {
+      position: relative; width: min(760px, 100%); max-height: 92vh;
+      overflow: auto; padding: 22px; border-radius: 16px;
+      background: white; color: #0f172a; box-shadow: 0 20px 60px rgba(0,0,0,.3);
+    }
+    .modal-close {
+      position: sticky; top: 0; float: right; z-index: 1;
+      width: 38px; height: 38px; border: 0; border-radius: 50%;
+      background: #e2e8f0; color: #0f172a; font-size: 24px; cursor: pointer;
+    }
+    .modal-image {
+      display: block; width: 100%; max-height: 75vh; object-fit: contain;
+      margin: 8px auto 16px; background: #e2e8f0; border-radius: 10px;
+    }
+    .modal-image-placeholder {
+      min-height: 180px; display: grid; place-items: center; margin: 8px 0 16px;
+      border-radius: 10px; background: #e2e8f0; color: #334155; font-weight: bold;
+    }
+    .modal-panel h2 { margin: 8px 0 4px; }
+    .modal-meta { margin: 10px 0; color: #334155; line-height: 1.6; }
+    .modal-details { margin-top: 12px; line-height: 1.6; white-space: pre-wrap; }
+    .modal-tabs { display: flex; gap: 8px; margin: 16px 0 12px; border-bottom: 1px solid #cbd5e1; }
+    .modal-tab { border: 0; border-radius: 9px 9px 0 0; padding: 10px 12px; background: #e2e8f0; color: #0f172a; font-weight: 700; cursor: pointer; }
+    .modal-tab[aria-selected="true"] { background: #065f46; color: white; }
+    .tab-panel[hidden] { display: none; }
+    .diet-details { line-height: 1.7; white-space: pre-wrap; color: #334155; }
+    .top-bar { position: sticky; }
+    .logout-button {
+      position: absolute; top: 12px; right: 12px; padding: 7px 10px;
+      border: 1px solid rgba(255,255,255,.55); border-radius: 8px;
+      background: rgba(15,23,42,.2); color: white; font-size: 13px;
+      font-weight: 700; cursor: pointer;
+    }
+    .logout-button:hover { background: rgba(15,23,42,.4); }
+    .login-overlay {
+      position: fixed; inset: 0; z-index: 1000; display: grid;
+      place-items: center; padding: 20px; background: rgba(2,6,23,.96);
+      color: #f8fafc;
+    }
+    .login-overlay[hidden] { display: none; }
+    .login-panel {
+      width: min(420px, 100%); padding: 30px; border: 1px solid #334155;
+      border-radius: 18px; background: #0f172a;
+      box-shadow: 0 24px 70px rgba(0,0,0,.5);
+    }
+    .login-panel h1 { margin-bottom: 22px; text-align: center; font-size: 24px; }
+    .login-panel label { display: block; margin: 14px 0 6px; color: #cbd5e1; font-weight: 700; }
+    .login-panel input {
+      width: 100%; padding: 12px 14px; border: 1px solid #475569;
+      border-radius: 9px; background: #1e293b; color: white; font-size: 16px;
+    }
+    .login-panel input:focus { outline: 2px solid #38bdf8; outline-offset: 2px; }
+    .login-submit {
+      width: 100%; margin-top: 20px; padding: 12px; border: 0;
+      border-radius: 9px; background: #059669; color: white;
+      font-size: 16px; font-weight: 700; cursor: pointer;
+    }
+    .login-submit:hover { background: #047857; }
+    .login-error { margin-top: 14px; color: #f87171; font-weight: 700; text-align: center; }
+    .login-error[hidden] { display: none; }
+    @media (max-width: 520px) {
+      .modal-panel { padding: 16px; }
+    }
+    .card-body { padding: 14px; flex: 1; }
+    .tag {
+      display: inline-block; background: #e0f2fe; color: #0369a1;
+      font-size: 11px; font-weight: bold; padding: 4px 10px; border-radius: 20px;
+      margin-bottom: 8px;
+    }
+    .card h3 { font-size: 18px; margin-bottom: 4px; }
+    .latin { font-style: italic; font-size: 12px; color: #64748b; margin-bottom: 8px; }
+    .breeds { font-size: 13.5px; line-height: 1.5; color: #334155; }
+    .empty { grid-column: 1 / -1; padding: 28px; text-align: center; color: #475569; }
+    @media (max-width: 520px) {
+      body { padding: 8px; }
+      .top-bar { padding: 13px; }
+      .search-box input, .search-box select { width: 100%; min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+<div class="login-overlay" id="loginOverlay">
+  <form class="login-panel" id="loginForm" aria-labelledby="loginTitle">
+    <h1 id="loginTitle">🔒 Qushlar — Shaxsiy Kirish</h1>
+    <label for="loginId">ID</label>
+    <input id="loginId" name="id" type="text" autocomplete="username" required>
+    <label for="loginCode">Maxfiy Kod (Parol)</label>
+    <input id="loginCode" name="code" type="password" autocomplete="current-password" required>
+    <button class="login-submit" type="submit">Kirish</button>
+    <p class="login-error" id="loginError" role="alert" hidden>❌ ID yoki kod noto'g'ri!</p>
+  </form>
+</div>
+<div class="top-bar">
+  <button class="logout-button" id="logoutButton" type="button">🔒 Chiqish</button>
+  <h1>O'zbekiston Qushlari (Zotlari va Rasmlari)</h1>
+  <div class="search-box">
+    <input type="text" id="searchInput" placeholder="Qush yoki zot nomini yozing (Kokil, Beliy, Boyliy, Dakan)..." aria-label="Qushlarni qidirish">
+    <select id="catFilter" aria-label="Qushlar turkumini tanlash">
+      <option value="all">Barcha qushlar</option>
+      <option value="Sayroqi qushlar">Sayroqi qushlar</option>
+      <option value="Kabutar zotlari">Kabutar zotlari</option>
+      <option value="Xonaki parrandalar">Xonaki parrandalar</option>
+      <option value="To'tiqush va dekorativ">To'tiqush va dekorativ</option>
+      <option value="Yirtqich va tungi qushlar">Yirtqich va tungi qushlar</option>
+      <option value="Suv va botqoq qushlari">Suv va botqoq qushlari</option>
+      <option value="O'rmon va tog' qushlari">O'rmon va tog' qushlari</option>
+      <option value="O'zbekiston yovvoyi qushlari">O'zbekiston yovvoyi qushlari</option>
+    </select>
+  </div>
+  <div class="counter" id="counter" aria-live="polite">Yuklanmoqda...</div>
+</div>
+<div class="grid" id="birdsGrid"></div>
+<div class="detail-modal" id="birdModal" role="dialog" aria-modal="true" aria-labelledby="modalBirdName" hidden>
+  <div class="modal-panel">
+    <button class="modal-close" id="modalClose" type="button" aria-label="Yopish">×</button>
+    <div id="modalImageContainer"></div>
+    <span class="tag" id="modalCategory"></span>
+    <h2 id="modalBirdName"></h2>
+    <p class="latin" id="modalLatin"></p>
+    <div class="modal-tabs" role="tablist" aria-label="Qush haqida ma'lumot">
+      <button class="modal-tab" id="infoTab" type="button" role="tab" aria-selected="true" aria-controls="infoPanel">📋 Zotlari va ma'lumot</button>
+      <button class="modal-tab" id="dietTab" type="button" role="tab" aria-selected="false" aria-controls="dietPanel">🌾 Doni va ovqati</button>
+    </div>
+    <section class="tab-panel" id="infoPanel" role="tabpanel" aria-labelledby="infoTab">
+      <div id="modalSongButton"></div>
+      <p class="modal-details" id="modalDetails"></p>
+    </section>
+    <section class="tab-panel diet-details" id="dietPanel" role="tabpanel" aria-labelledby="dietTab" hidden></section>
+  </div>
+</div>
+<script>
+'use strict';
+
+var loginOverlay = document.getElementById("loginOverlay");
+var loginForm = document.getElementById("loginForm");
+var loginId = document.getElementById("loginId");
+var loginCode = document.getElementById("loginCode");
+var loginError = document.getElementById("loginError");
+var logoutButton = document.getElementById("logoutButton");
+var loginStorageKey = "qushlarUnlocked";
+
+function unlockBirdApp() {
+  loginOverlay.hidden = true;
+  document.body.style.overflow = "";
+}
+
+function lockBirdApp() {
+  try { sessionStorage.removeItem(loginStorageKey); } catch (error) {}
+  loginForm.reset();
+  loginError.hidden = true;
+  loginOverlay.hidden = false;
+  document.body.style.overflow = "hidden";
+  loginId.focus();
+}
+
+loginForm.addEventListener("submit", function (event) {
+  event.preventDefault();
+  if (loginId.value === "Qushlar_2026" && loginCode.value === "948271") {
+    try { sessionStorage.setItem(loginStorageKey, "true"); } catch (error) {}
+    loginError.hidden = true;
+    unlockBirdApp();
+  } else {
+    loginError.hidden = false;
+    loginCode.select();
+  }
+});
+
+logoutButton.addEventListener("click", lockBirdApp);
+try {
+  if (sessionStorage.getItem(loginStorageKey) === "true") unlockBirdApp();
+  else document.body.style.overflow = "hidden";
+} catch (error) {
+  document.body.style.overflow = "hidden";
+}
+
+var coreBirds = [
+  { name: "Sa'va (Kokil / Shchegol)", latin: "Carduelis carduelis", category: "Sayroqi qushlar", breeds: "Oddiy sa'va, Sibir qorabosh kokili, Sibir oqbosh sa'vasi (sedogolovy), Major (yirik sa'va), Kavkaz sa'vasi, Duragay (kokil + oq kanareyka)." },
+  { name: "Kanareyka", latin: "Serinus canaria", category: "Sayroqi qushlar", breeds: "Oq (beliy), Sariq, Qizil, Mozaika, Rus kanareykasi, Garts rolleri, Malinois, Timbrado, Gloster (kokilli), Norvich, Fiyorino." },
+  { name: "Repelov (Konoplanka)", latin: "Linaria cannabina", category: "Sayroqi qushlar", breeds: "Oddiy repelov, Tog' repelovi, Turkiston repelovi." },
+  { name: "Bulbul", latin: "Luscinia luscinia", category: "Sayroqi qushlar", breeds: "Sharq bulbuli, Janub bulbuli, Ko'kto'sh (varakushka), Oq tomoq bulbul." },
+  { name: "Zelenushka / Ko'kqush", latin: "Chloris chloris", category: "Sayroqi qushlar", breeds: "Yevropa ko'kqushi." },
+  { name: "Chij", latin: "Spinus spinus", category: "Sayroqi qushlar", breeds: "Oddiy chij." },
+  { name: "Chechetka", latin: "Acanthis flammea", category: "Sayroqi qushlar", breeds: "Oddiy chechetka." },
+  { name: "Snegir", latin: "Pyrrhula pyrrhula", category: "Sayroqi qushlar", breeds: "Oddiy snegir." },
+  { name: "Dubonos", latin: "Coccothraustes coccothraustes", category: "Sayroqi qushlar", breeds: "Oddiy dubonos." },
+  { name: "To'rg'ay", latin: "Alauda arvensis", category: "Sayroqi qushlar", breeds: "Dala to'rg'ayi, Cho'l to'rg'ayi, Kokilli to'rg'ay, Qora to'rg'ay, Oq qanotli to'rg'ay." },
+  { name: "Chittak (Sinitsa)", latin: "Parus major", category: "Sayroqi qushlar", breeds: "Katta chittak (bolshak), Buxoro chittagi, Kokilli chittak, Ko'k chittak, Qora chittak." },
+  { name: "Zarg'aldoq (Ivolga)", latin: "Oriolus oriolus", category: "Sayroqi qushlar", breeds: "Oddiy zarg'aldoq, Hind zarg'aldog'i." },
+  { name: "Qorayaloq (Drozd)", latin: "Turdus merula", category: "Sayroqi qushlar", breeds: "Qoratovuq (qora qorayaloq), Sayroqi qorayaloq, Qiziltomoq qorayaloq, Ryabinnik." },
+  { name: "Kabutar (Kaptar zotlari)", latin: "Columba livia", category: "Kabutar zotlari", breeds: "Toshkent, Andijon, Buxoro, Samarqand, Qo'qon boyliy kaptarlari (oq, qora, gulbadam, chinni, malla, uchqur, sochma, takla, kapkan, qo'shtug'), Pochta, King, Tovus kaptar, Yakobin, Buvayra, Strasser, Ko'k kaptar." },
+  { name: "Musicha va G'urrak", latin: "Spilopelia senegalensis", category: "Kabutar zotlari", breeds: "Kichik musicha, Halqali musicha, Oddiy g'urrak, Sharq g'urragi." },
+  { name: "Tovuq zotlari", latin: "Gallus gallus domesticus", category: "Xonaki parrandalar", breeds: "Dakan (kulang), Shamo, Asil, Xint, Jaydari, Loman Braun, Leggorn, Brayler (Kobb-500, Ross-308), Brama, Koxinxin, Orpington, Pavlov, Sultan, Sheshe." },
+  { name: "Bedana zotlari", latin: "Coturnix coturnix", category: "Xonaki parrandalar", breeds: "Oddiy yovvoyi bedana, Yapon bedanasi, Faraon, Manjur oltin bedanasi, Texas oq bedanasi, Eston bedanasi." },
+  { name: "O'rdak zotlari", latin: "Anas platyrhynchos", category: "Xonaki parrandalar", breeds: "Yovvoyi o'rdak (kryakva), Pekin o'rdagi, Muskus (indoutka), Mulard, Churrak, Suxo'r, Olabosh o'rdak, Peganka, Suqsun." },
+  { name: "G'oz zotlari", latin: "Anser anser", category: "Xonaki parrandalar", breeds: "Ko'k g'oz (yovvoyi), Oq peshona g'oz, Xolmogor g'ozi, Lindov g'ozi, Kuban g'ozi." },
+  { name: "Kurka va Sesarka", latin: "Meleagris gallopavo", category: "Xonaki parrandalar", breeds: "Shimoliy Kavkaz bronza kurkasi, Big-6, Oq keng ko'krakli kurka, Oddiy sesarka." },
+  { name: "Tovus", latin: "Pavo cristatus", category: "Xonaki parrandalar", breeds: "Oddiy ko'k tovus, Oq tovus, Qora yelkali tovus." },
+  { name: "Qirg'ovul", latin: "Phasianus colchicus", category: "Xonaki parrandalar", breeds: "Sirdaryo, Zarafshon, Amudaryo, Xiva qirg'ovullari, Ov qirg'ovuli, Oltin qirg'ovul." },
+  { name: "Kaklik va Ular", latin: "Alectoris chukar", category: "Xonaki parrandalar", breeds: "Oddiy kaklik, Chil (bo'z kaklik), Himolay ulari." },
+  { name: "To'tiqush (Popugay)", latin: "Melopsittacus undulatus", category: "To'tiqush va dekorativ", breeds: "To'lqinli (volnistiy — oddiy, chex, opal, albinos, lyutino), Korella (nimfa), Ajralmaslar (nerazluchnik), Jeko, Ara, Kakadu, Aleksandr to'tisi, Rozella, Kakariki." },
+  { name: "Amadina zotlari", latin: "Taeniopygia guttata", category: "To'tiqush va dekorativ", breeds: "Zebra amadina (oddiy, oq, pingvin, marmar), Yapon amadinasi, Guld amadinasi (qizil bosh, qora bosh, sariq bosh), Guruchxo'r." },
+  { name: "Burgut va Tasqara", latin: "Aquila chrysaetos", category: "Yirtqich va tungi qushlar", breeds: "O'rta Osiyo burguti, Cho'l burguti, Ilonburgut, Boltayutar, Tasqara, Jo'rchi, Oq boshli qumoy." },
+  { name: "Lochin, Qirg'iy va Qarchig'ay", latin: "Falco cherrug", category: "Yirtqich va tungi qushlar", breeds: "Ito'lg'i, Sapsan, Qiziloyoq lochin, Miqqiy, Jag'altoy, Qarchig'ay, Kichik qirg'iy, Kalxat, Sor." },
+  { name: "Ukki (Filin)", latin: "Bubo bubo", category: "Yirtqich va tungi qushlar", breeds: "Turkiston ukkisi, Yevrosiyo ukkisi." },
+  { name: "Boyo'g'li va Yapaloqqush", latin: "Athene noctua", category: "Yirtqich va tungi qushlar", breeds: "Uy boyo'g'lisi, Quloqli yapaloqqush, Botqoq yapaloqqushi, Kichik boyo'g'li." },
+  { name: "Laylak va Qarqara", latin: "Ciconia ciconia", category: "Suv va botqoq qushlari", breeds: "Turkiston oq laylagi, Qora laylak, Ko'k qarqara, Katta oq qarqara, Kichik oq qarqara, Qoravoy, Qoshiqburun." },
+  { name: "Oqqush", latin: "Cygnus olor", category: "Suv va botqoq qushlari", breeds: "Shiqildoq oqqush, Qichqiroq oqqush, Kichik oqqush." },
+  { name: "Flamingo (Qizilg'oz)", latin: "Phoenicopterus roseus", category: "Suv va botqoq qushlari", breeds: "Pushti flamingo." },
+  { name: "Saqoqush (Pelikan)", latin: "Pelecanus onocrotalus", category: "Suv va botqoq qushlari", breeds: "Pushti saqoqush, Jingalak saqoqush." },
+  { name: "Sassiqpopishak (Hudhud)", latin: "Upupa epops", category: "O'rmon va tog' qushlari", breeds: "Oddiy sassiqpopishak." },
+  { name: "Qizilishton", latin: "Dendrocopos major", category: "O'rmon va tog' qushlari", breeds: "Oq qanotli qizilishton, Katta ola qizilishton, Kichik qizilishton." },
+  { name: "Qaldirg'och", latin: "Hirundo rustica", category: "O'rmon va tog' qushlari", breeds: "Qishloq qaldirg'ochi, Shahar qaldirg'ochi, Qirg'oq qaldirg'ochi, Tog' qaldirg'ochi." },
+  { name: "Chumchuq", latin: "Passer domesticus", category: "O'rmon va tog' qushlari", breeds: "Uy chumchug'i, Dala chumchug'i, Qora ko'krak chumchuq, Saksovul chumchug'i, Qoya chumchug'i." },
+  { name: "Qarg'a, Zag'izg'on va Mayna", latin: "Corvus cornix", category: "O'rmon va tog' qushlari", breeds: "Ola qarg'a, Go'ngqarg'a, Qora qarg'a, Zag'izg'on, Quzg'un, Chovkar, Afg'on maynasi, Chug'urchuq." },
+  { name: "Mayna", latin: "Acridotheres tristis", category: "O'rmon va tog' qushlari", breeds: "Oddiy mayna." },
+  { name: "Chug'urchuq", latin: "Sturnus vulgaris", category: "O'rmon va tog' qushlari", breeds: "Oddiy chug'urchuq." },
+  { name: "Ko'kqarg'a, Kurkinak va Ko'kbaldoq", latin: "Coracias garrulus", category: "O'rmon va tog' qushlari", breeds: "Oddiy ko'kqarg'a, Oltinrang kurkinak, Yashil kurkinak, Oddiy ko'kbaldoq, Oddiy kakku." }
+];
+
+var allBirds = coreBirds.map(function (bird) {
+  return Object.assign({}, bird, { img: "", description: "", diet: dietForBird(bird) });
+});
+var grid = document.getElementById("birdsGrid");
+var searchInput = document.getElementById("searchInput");
+var catFilter = document.getElementById("catFilter");
+var counter = document.getElementById("counter");
+var birdModal = document.getElementById("birdModal");
+var modalClose = document.getElementById("modalClose");
+var modalImageContainer = document.getElementById("modalImageContainer");
+var modalCategory = document.getElementById("modalCategory");
+var modalBirdName = document.getElementById("modalBirdName");
+var modalLatin = document.getElementById("modalLatin");
+var modalDetails = document.getElementById("modalDetails");
+var modalSongButton = document.getElementById("modalSongButton");
+var infoTab = document.getElementById("infoTab");
+var dietTab = document.getElementById("dietTab");
+var infoPanel = document.getElementById("infoPanel");
+var dietPanel = document.getElementById("dietPanel");
+var apiBase = "https://en.wikipedia.org/w/api.php";
+var uzApiBase = "https://uz.wikipedia.org/w/api.php";
+
+function apiUrl(base, params) {
+  params.origin = "*";
+  params.format = "json";
+  return base + "?" + new URLSearchParams(params).toString();
+}
+
+function dietForBird(bird) {
+  var name = (bird.name || "").toLocaleLowerCase("uz");
+  var category = bird.category || "";
+  if (/burgut|lochin|qirg'iy|qarchig'ay|tasqara|ukk/i.test(name) || category === "Yirtqich va tungi qushlar") {
+    return "Yirtqich qushlarga tabiiy o'ljasiga mos go'shtli oziqa beriladi; lochin va burgutlar uchun mayda kemiruvchilar yoki veterinariya tavsiya qilgan yem mos. Boyo'g'li va ukkilar asosan butun o'lja (masalan, sichqon) bilan oziqlanadi. Non va don bermang. Doimo toza suv bo'lsin; parvarish uchun mutaxassis maslahati zarur.";
+  }
+  if (/laylak|qarqara|saqoqush|pelikan|flamingo|oqqush|o'rdak|g'oz/i.test(name) || category === "Suv va botqoq qushlari") {
+    return "Tabiiy ozuqasi turiga qarab baliq, suv umurtqasizlari, hasharotlar va suv o'simliklaridan iborat. Uy sharoitida mos suv qushlari uchun ko'katlar, don aralashmasi va veterinariya tavsiya qilgan yem bering; baliqxo'r turlarga yangi, mos o'lchamdagi baliq kerak. Toza ichimlik va cho'milish suvi bo'lsin; sho'r, mog'orlagan mahsulot va non bermang.";
+  }
+  if (/kanareyka|sa'va|kokil|repelov|zelenushka|ko'kqush|chij|chechetka|snegir|dubonos|amadina/i.test(name) || category === "Sayroqi qushlar" || category === "To'tiqush va dekorativ") {
+    return "Asosiy yem: sifatli kanareyka urug'i va tariq aralashmasi; turiga mos ravishda raps, perilla va oz miqdorda kungaboqar urug'i qo'shing. Yangi ko'katlar va oz miqdorda sabzavot/meva bering. Tuxum-yem/кунжара kabi qo'shimчalarni faqat turiga тааруулан беринг. Минерал тош ёки сепия, майда қум (турига мос бўлса) ва доим тоза сув қўйинг. Рационни тур ва соғлиқ ҳолатига мосланг.".replace(/[кунжарақўй]/g, function (c) { return ({ "к":"k", "у":"u", "н":"n", "ж":"j", "а":"a", "р":"r", "қ":"q", "ў":"o'", "й":"y" })[c] || c; });
+  }
+  if (/bedana|kaklik|qirg'ovul|tovuq|kurka|sesarka/i.test(name) || category === "Xonaki parrandalar") {
+    return "Muvozanatli, turiga va yoshiga mos parranda yemini asos qiling. Tariq, bug'doy va boshqa donlar, ko'katlar hamda oz miqdorda qurt-qumursqa yoki mos oqsilli yem berish mumkin. Jo'ja va tuxum beruvchi qushlarga maxsus yem, kaltsiy/mineral tosh kerak. Toza suvni har kuni yangilang; mog'orlagan don va sho'r ovqat bermang.";
+  }
+  if (/qarg'a|mayna|chug'urchuq|qaldirg'och|sassiqpopishak|qizilishton|chumchuq|ko'kqarg'a/i.test(name) || category === "O'rmon va tog' qushlari" || category === "O'zbekiston yovvoyi qushlari") {
+    return "Yovvoyi qushning tabiiy ratsioniga mos oziqa bering: donxo'r turlarga tariq va boshqa mayda urug'lar, hasharotxo'r turlarga qurt-qumursqa yoki mos hasharot yemi, meva yeydiganlarga oz miqdorda meva. Har doim toza suv bo'lsin. Yovvoyi qushni boqishdan oldin turini aniqlang; non, sho'r va qayta ishlangan ovqat bermang.";
+  }
+  return "Turiga mos sifatli don va urug'lar (tariq, bug'doy, zarur bo'lsa kanareyka urug'i), ko'katlar va oz miqdorda qurt-qumursqa bilan ratsionni boyiting. Mineral tosh hamda doimo toza suv taqdim eting. Yovvoyi qushlarning ratsioni turiga qarab farq qiladi; tabiiy ozuqasiga moslang, non va sho'r ovqat bermang.";
+}
+
+function ensureBirdImage(bird) {
+  if (bird.img) return Promise.resolve(bird.img);
+  if (bird.imagePromise) return bird.imagePromise;
+
+  bird.imagePromise = (function () {
+    var title = bird.latin === "Serinus canaria" ? "Domestic canary" : (bird.latin || bird.name);
+    var summaryUrl = "https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(title);
+    return fetch(summaryUrl, { referrerPolicy: "no-referrer" }).then(function (response) {
+      if (!response.ok) throw new Error("Wikipedia image unavailable");
+      return response.json();
+    }).then(function (summary) {
+      return summary.thumbnail && summary.thumbnail.source || summary.originalimage && summary.originalimage.source || "";
+    }).catch(function () { return ""; }).then(function (imageUrl) {
+      if (imageUrl) return imageUrl;
+      var params = new URLSearchParams({
+        action: "query", generator: "search", gsrsearch: "filetype:bitmap " + (bird.latin || bird.name),
+        gsrnamespace: "6", gsrlimit: "3", prop: "imageinfo", iiprop: "url",
+        iiurlwidth: "700", format: "json", origin: "*"
+      });
+      return fetch("https://commons.wikimedia.org/w/api.php?" + params.toString(), { referrerPolicy: "no-referrer" })
+        .then(function (response) {
+          if (!response.ok) throw new Error("Commons image search unavailable");
+          return response.json();
+        }).then(function (data) {
+          var pages = data.query && data.query.pages ? Object.values(data.query.pages) : [];
+          var page = pages.find(function (item) { return item.imageinfo && item.imageinfo[0] && (item.imageinfo[0].thumburl || item.imageinfo[0].url); });
+          return page ? (page.imageinfo[0].thumburl || page.imageinfo[0].url) : "";
+        }).catch(function () { return ""; });
+    }).then(function (imageUrl) {
+      if (imageUrl) bird.img = imageUrl;
+      return imageUrl;
+    });
+  })();
+  return bird.imagePromise;
+}
+
+var birdImageObserver = typeof IntersectionObserver === "function" ? new IntersectionObserver(function (entries) {
+  entries.forEach(function (entry) {
+    if (!entry.isIntersecting) return;
+    birdImageObserver.unobserve(entry.target);
+    loadBirdImageInto(entry.target.birdData, entry.target, false);
+  });
+}, { rootMargin: "250px" }) : null;
+
+function hideImageLessCard(container) {
+  var card = container.closest(".card");
+  if (card) card.hidden = true;
+}
+
+function loadBirdImageInto(bird, container, isModal) {
+  ensureBirdImage(bird).then(function (imageUrl) {
+    if (!imageUrl || !container.isConnected) {
+      if (!isModal) hideImageLessCard(container);
+      return;
+    }
+    var image = document.createElement("img");
+    image.src = imageUrl;
+    image.alt = bird.name;
+    image.referrerPolicy = "no-referrer";
+    image.className = isModal ? "modal-image" : "card-img";
+    image.loading = isModal ? "eager" : "lazy";
+    image.onerror = function () {
+      image.remove();
+      bird.img = "";
+      bird.imagePromise = null;
+      if (isModal) {
+        container.textContent = bird.name;
+        return;
+      }
+      hideImageLessCard(container);
+    };
+    container.replaceChildren(image);
+  }).catch(function () {
+    if (!isModal) hideImageLessCard(container);
+  });
+}
+
+function queueBirdImage(bird, container, isModal) {
+  if (!isModal && birdImageObserver) {
+    container.birdData = bird;
+    birdImageObserver.observe(container);
+    return;
+  }
+  loadBirdImageInto(bird, container, isModal);
+}
+
+function renderBirds() {
+  var term = searchInput.value.trim().toLocaleLowerCase("uz");
+  var category = catFilter.value;
+  var filtered = allBirds.filter(function (bird) {
+    var searchable = [bird.name, bird.latin, bird.category, bird.breeds, bird.description].join(" ").toLocaleLowerCase("uz");
+    return (category === "all" || bird.category === category) && searchable.indexOf(term) !== -1;
+  });
+
+  grid.replaceChildren();
+  counter.textContent = "Ko'rsatilmoqda: " + filtered.length + " / " + allBirds.length;
+  if (!filtered.length) {
+    var empty = document.createElement("p");
+    empty.className = "empty";
+    empty.textContent = "Bu qidiruv bo'yicha qush topilmadi.";
+    grid.appendChild(empty);
+    return;
+  }
+
+  filtered.forEach(function (bird) {
+    var card = document.createElement("article");
+    card.className = "card";
+    var imageBox = document.createElement("div");
+    imageBox.className = "card-img-box";
+    if (bird.img) {
+      var image = document.createElement("img");
+      image.src = bird.img;
+      image.alt = bird.name;
+      image.className = "card-img";
+      image.loading = "lazy";
+      image.referrerPolicy = "no-referrer";
+      image.onerror = function () {
+        image.remove();
+        bird.img = "";
+        bird.imagePromise = null;
+        queueBirdImage(bird, imageBox, false);
+      };
+      imageBox.appendChild(image);
+    } else {
+      imageBox.textContent = bird.name;
+    }
+    var body = document.createElement("div");
+    body.className = "card-body";
+    var tag = document.createElement("span");
+    tag.className = "tag";
+    tag.textContent = bird.category;
+    var title = document.createElement("h3");
+    title.textContent = bird.name;
+    var latin = document.createElement("p");
+    latin.className = "latin";
+    latin.textContent = bird.latin || "";
+    body.append(tag, title, latin);
+    if (bird.description) {
+      var description = document.createElement("p");
+      description.className = "breeds";
+      description.textContent = bird.description;
+      body.appendChild(description);
+    }
+    if (bird.breeds) {
+      var breeds = document.createElement("p");
+      breeds.className = "breeds";
+      breeds.textContent = bird.breeds;
+      body.appendChild(breeds);
+    }
+    if (hasBirdAudio(bird)) body.appendChild(makeSongControls(bird));
+    card.append(imageBox, body);
+    card.tabIndex = 0;
+    card.setAttribute("role", "button");
+    card.setAttribute("aria-label", "Tafsilotlarni ko'rish: " + bird.name);
+    card.addEventListener("click", function () { openBirdModal(bird); });
+    card.addEventListener("keydown", function (event) {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openBirdModal(bird);
+      }
+    });
+    grid.appendChild(card);
+    if (!bird.img) queueBirdImage(bird, imageBox, false);
+  });
+}
+
+var audioEnabledLatinNames = new Set([
+  "Coturnix coturnix", "Chloris chloris", "Spinus spinus", "Acanthis flammea",
+  "Pyrrhula pyrrhula", "Coccothraustes coccothraustes", "Alectoris chukar",
+  "Phasianus colchicus", "Acridotheres tristis", "Sturnus vulgaris"
+]);
+
+var audioEnglishNames = {
+  "Carduelis carduelis": "European goldfinch",
+  "Serinus canaria": "domestic canary",
+  "Linaria cannabina": "common linnet",
+  "Luscinia luscinia": "thrush nightingale",
+  "Alauda arvensis": "skylark",
+  "Parus major": "great tit",
+  "Oriolus oriolus": "golden oriole",
+  "Turdus merula": "common blackbird",
+  "Coturnix coturnix": "common quail",
+  "Chloris chloris": "European greenfinch",
+  "Spinus spinus": "Eurasian siskin",
+  "Acanthis flammea": "common redpoll",
+  "Pyrrhula pyrrhula": "Eurasian bullfinch",
+  "Coccothraustes coccothraustes": "hawfinch",
+  "Alectoris chukar": "chukar partridge",
+  "Phasianus colchicus": "common pheasant",
+  "Acridotheres tristis": "common myna",
+  "Sturnus vulgaris": "common starling"
+};
+
+function hasBirdAudio(bird) {
+  return true;
+}
+
+function makeSongControls(bird) {
+  var controls = document.createElement("div");
+  controls.className = "song-controls";
+  controls.addEventListener("click", function (event) { event.stopPropagation(); });
+  var button = document.createElement("button");
+  button.type = "button";
+  button.className = "song-button";
+  button.textContent = "🔊 Sayrashini eshitish";
+  button.addEventListener("click", function () { loadBirdAudio(bird, controls, button); });
+  controls.appendChild(button);
+  return controls;
+}
+
+function searchCommonsAudio(searchTerm) {
+  var url = apiUrl("https://commons.wikimedia.org/w/api.php", {
+    action: "query", generator: "search", gsrsearch: "filetype:audio " + searchTerm,
+    gsrnamespace: "6", gsrlimit: "10", prop: "imageinfo", iiprop: "url",
+    format: "json", origin: "*"
+  });
+  return fetch(url, { referrerPolicy: "no-referrer" }).then(function (response) {
+    if (!response.ok) throw new Error("Commons audio search failed");
+    return response.json();
+  }).then(function (data) {
+    var pages = data.query && data.query.pages ? Object.values(data.query.pages) : [];
+    pages = pages.filter(function (page) { return page.imageinfo && page.imageinfo[0] && page.imageinfo[0].url; });
+    pages.sort(function (a, b) {
+      function score(page) {
+        var filename = (page.title || "").toLocaleLowerCase();
+        return (/(song|singing|call|vocal)/.test(filename) ? 2 : 0) + (/(bird|sound|audio)/.test(filename) ? 1 : 0);
+      }
+      return score(b) - score(a);
+    });
+    return pages.length ? pages[0].imageinfo[0].url : "";
+  });
+}
+
+function loadBirdAudio(bird, controls, button) {
+  var requestId = (controls.audioRequestId || 0) + 1;
+  controls.audioRequestId = requestId;
+  button.disabled = true;
+  button.textContent = "Audio qidirilmoqda...";
+  Array.from(controls.querySelectorAll("audio, .audio-status")).forEach(function (element) {
+    element.remove();
+  });
+
+  var latin = bird.latin || "";
+  var english = bird.englishName || audioEnglishNames[latin] || bird.name;
+  var searches = [];
+  if (latin === "Serinus canaria") searches.push('"canary" "singing"', '"Serinus canaria" song');
+  if (latin) searches.push(latin);
+  if (english && english.toLocaleLowerCase() !== latin.toLocaleLowerCase()) searches.push(english);
+
+  function trySearch(index) {
+    if (index >= searches.length) return Promise.resolve("");
+    return searchCommonsAudio(searches[index]).then(function (audioUrl) {
+      return audioUrl || trySearch(index + 1);
+    });
+  }
+
+  trySearch(0).then(function (audioUrl) {
+    if (controls.audioRequestId !== requestId) return;
+    if (!audioUrl) {
+      var status = document.createElement("p");
+      status.className = "audio-status";
+      status.textContent = "Mos audio yozuvi topilmadi.";
+      controls.appendChild(status);
+      return;
+    }
+    var audio = document.createElement("audio");
+    audio.className = "bird-audio";
+    audio.controls = true;
+    audio.autoplay = true;
+    audio.preload = "auto";
+    audio.referrerPolicy = "no-referrer";
+    audio.crossOrigin = "anonymous";
+    audio.src = audioUrl;
+    controls.appendChild(audio);
+    var boostAttempted = false;
+    audio.addEventListener("canplay", function () {
+      if (boostAttempted) return;
+      boostAttempted = true;
+      try {
+        var AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) throw new Error("Web Audio is unavailable");
+        var context = new AudioContextClass();
+        var source = context.createMediaElementSource(audio);
+        var gain = context.createGain();
+        gain.gain.value = 3.0;
+        source.connect(gain);
+        gain.connect(context.destination);
+        if (context.state === "suspended") context.resume().catch(function () {});
+      } catch (error) {
+        audio.volume = 1.0;
+      }
+    }, { once: true });
+    audio.addEventListener("error", function () {
+      if (!audio.crossOrigin || controls.audioRequestId !== requestId) return;
+      var fallback = document.createElement("audio");
+      fallback.className = "bird-audio";
+      fallback.controls = true;
+      fallback.autoplay = true;
+      fallback.preload = "auto";
+      fallback.referrerPolicy = "no-referrer";
+      fallback.volume = 1.0;
+      fallback.src = audioUrl;
+      audio.replaceWith(fallback);
+      var retry = fallback.play();
+      if (retry && typeof retry.catch === "function") retry.catch(function () {});
+    }, { once: true });
+    var playback = audio.play();
+    if (playback && typeof playback.catch === "function") playback.catch(function () {});
+  }).catch(function () {
+    if (controls.audioRequestId !== requestId) return;
+    var status = document.createElement("p");
+    status.className = "audio-status";
+    status.textContent = "Audio hozircha yuklanmadi. Qayta urinib ko'ring.";
+    controls.appendChild(status);
+  }).then(function () {
+    if (controls.audioRequestId === requestId) {
+      button.disabled = false;
+      button.textContent = "🔊 Sayrashini eshitish";
+    }
+  });
+}
+
+function openBirdModal(bird) {
+  modalImageContainer.replaceChildren();
+  if (bird.img) {
+    var image = document.createElement("img");
+    image.className = "modal-image";
+    image.src = bird.img;
+    image.alt = bird.name;
+    image.referrerPolicy = "no-referrer";
+    image.onerror = function () {
+      image.remove();
+      var placeholder = document.createElement("div");
+      placeholder.className = "modal-image-placeholder";
+      placeholder.textContent = bird.name;
+      modalImageContainer.appendChild(placeholder);
+    };
+    modalImageContainer.appendChild(image);
+  } else {
+    var placeholder = document.createElement("div");
+    placeholder.className = "modal-image-placeholder";
+    placeholder.textContent = bird.name;
+    modalImageContainer.appendChild(placeholder);
+    queueBirdImage(bird, modalImageContainer, true);
+  }
+  modalCategory.textContent = bird.category;
+  modalBirdName.textContent = bird.name;
+  modalLatin.textContent = bird.latin || "";
+  modalDetails.textContent = [bird.description, bird.breeds].filter(Boolean).join("\\n\\n") || "Qo'shimcha ma'lumot mavjud emas.";
+  dietPanel.textContent = bird.diet || dietForBird(bird);
+  infoTab.setAttribute("aria-selected", "true");
+  dietTab.setAttribute("aria-selected", "false");
+  infoPanel.hidden = false;
+  dietPanel.hidden = true;
+  modalSongButton.replaceChildren();
+  if (hasBirdAudio(bird)) modalSongButton.appendChild(makeSongControls(bird));
+  birdModal.hidden = false;
+  document.body.style.overflow = "hidden";
+  modalClose.focus();
+}
+
+function closeBirdModal() {
+  birdModal.hidden = true;
+  document.body.style.overflow = "";
+}
+
+infoTab.addEventListener("click", function () {
+  infoTab.setAttribute("aria-selected", "true");
+  dietTab.setAttribute("aria-selected", "false");
+  infoPanel.hidden = false;
+  dietPanel.hidden = true;
+});
+dietTab.addEventListener("click", function () {
+  dietTab.setAttribute("aria-selected", "true");
+  infoTab.setAttribute("aria-selected", "false");
+  dietPanel.hidden = false;
+  infoPanel.hidden = true;
+});
+modalClose.addEventListener("click", closeBirdModal);
+birdModal.addEventListener("click", function (event) {
+  if (event.target === birdModal) closeBirdModal();
+});
+document.addEventListener("keydown", function (event) {
+  if (event.key === "Escape" && !birdModal.hidden) closeBirdModal();
+});
+
+function loadCoreImages() {
+  var summaryRequests = coreBirds.map(function (bird) {
+    var imageTitle = bird.latin === "Serinus canaria" ? "Domestic canary" : bird.latin;
+    var url = "https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(imageTitle);
+    return fetch(url, { referrerPolicy: "no-referrer" }).then(function (response) {
+      if (!response.ok) throw new Error("Wikipedia summary unavailable");
+      return response.json();
+    }).then(function (summary) {
+      var imageUrl = summary.thumbnail && summary.thumbnail.source ||
+        summary.originalimage && summary.originalimage.source;
+      if (imageUrl) {
+        var target = allBirds.find(function (item) { return item.latin === bird.latin; });
+        if (target) target.img = imageUrl;
+      }
+    }).catch(function () {});
+  });
+
+  return Promise.all(summaryRequests).then(function () {
+    var missing = allBirds.filter(function (bird) {
+      return coreBirds.some(function (core) { return core.latin === bird.latin; }) && !bird.img;
+    });
+    if (!missing.length) return;
+    return fetch(apiUrl(apiBase, {
+      action: "query", titles: missing.map(function (bird) { return bird.latin === "Serinus canaria" ? "Domestic canary" : bird.latin; }).join("|"),
+      redirects: "1", prop: "pageimages", piprop: "thumbnail", pithumbsize: "500"
+    }), { referrerPolicy: "no-referrer" }).then(function (response) {
+      if (!response.ok) throw new Error("Wikipedia image request failed");
+      return response.json();
+    }).then(function (data) {
+      var pages = data.query && data.query.pages ? Object.values(data.query.pages) : [];
+      pages.forEach(function (page) {
+        if (!page.thumbnail || !page.thumbnail.source) return;
+        var target = missing.find(function (bird) {
+          var expectedTitle = bird.latin === "Serinus canaria" ? "Domestic canary" : bird.latin;
+          return expectedTitle.toLocaleLowerCase() === (page.title || "").replace(/_/g, " ").toLocaleLowerCase();
+        });
+        if (target) target.img = page.thumbnail.source;
+      });
+    });
+  }).then(renderBirds).catch(function (error) {
+    console.warn("Core bird images could not be loaded:", error);
+  });
+}
+
+function pageLinksFromHtml(html) {
+  var parsed = new DOMParser().parseFromString(html, "text/html");
+  var rows = Array.from(parsed.querySelectorAll(".mw-parser-output table tr"));
+  var links = [];
+  rows.forEach(function (row) {
+    var link = row.querySelector('th a[href^="./"], td a[href^="./"], th a[href^="/wiki/"], td a[href^="/wiki/"]');
+    if (link) links.push({ title: link.getAttribute("title") || link.textContent.trim(), name: link.textContent.trim() });
+  });
+  if (!links.length) {
+    Array.from(parsed.querySelectorAll(".mw-parser-output a[href^='./'], .mw-parser-output a[href^='/wiki/']")).forEach(function (link) {
+      links.push({ title: link.getAttribute("title") || link.textContent.trim(), name: link.textContent.trim() });
+    });
+  }
+  var seen = new Set();
+  return links.filter(function (item) {
+    var title = item.title.trim();
+    var key = title.replace(/_/g, " ").toLocaleLowerCase("uz");
+    if (!title || title.indexOf(":") !== -1 || /^\d+$/.test(title) || item.name.length < 2 || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+function loadWildBirds() {
+  var additionsByName = new Map();
+  var coreNames = new Set(coreBirds.map(function (bird) { return bird.name.toLocaleLowerCase("uz"); }));
+  var coreLatinNames = new Set(coreBirds.map(function (bird) { return bird.latin.toLocaleLowerCase("uz"); }));
+  var taxonomyPattern = /tovuqsimonlar|chumchuqsimonlar|oila|turkum|kenja tur/i;
+  function latinNameIn(text) {
+    var match = (text || "").match(/(?:''|\*\s*)?([A-Z][a-z-]+\s+[a-z][a-z-]+)(?:''|\*)?/);
+    return match ? match[1].trim() : "";
+  }
+  function isValidBirdBinomial(value) {
+    return /^[A-Z][a-z-]+\s+[a-z][a-z-]+$/.test((value || "").trim());
+  }
+  function hasExcludedWildlifeDescription(details) {
+    var text = (details && details.extract || "").toLocaleLowerCase("uz");
+    return /hasharot|sutemizuvchi|baliq|o['’ʻ]simlik|viloyat/.test(text);
+  }
+  function plainWikiText(text) {
+    return (text || "").replace(/<[^>]*>/g, " ").replace(/\[\[([^\]|]+\|)?([^\]]+)\]\]/g, "$2")
+      .replace(/\{\{[^}]*\}\}/g, " ").replace(/'''''|'''|''/g, "").replace(/\[https?:[^ ]+ ([^\]]+)\]/g, "$1").trim();
+  }
+  function parseSpeciesRows(wikiText) {
+    var blocks = wikiText.split(/^\|-.*$/m);
+    blocks.forEach(function (block) {
+      var latin = latinNameIn(block);
+      if (!latin || coreLatinNames.has(latin.toLocaleLowerCase("uz")) || taxonomyPattern.test(block)) return;
+      var linked = block.match(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/);
+      var name = linked ? (linked[2] || linked[1]).replace(/_/g, " ").trim() : "";
+      if (!name) {
+        name = plainWikiText(block).replace(latin, " ").replace(/[|!{}]/g, " ").replace(/\s+/g, " ").trim();
+      }
+      if (!name || taxonomyPattern.test(name) || name.length > 100) return;
+      addWildBird(name, null, latin);
+    });
+  }
+  function normalizeTitle(value) {
+    return (value || "").replace(/_/g, " ").trim().toLocaleLowerCase("uz");
+  }
+  function addWildBird(title, details, latin) {
+    var name = (title || "").replace(/_/g, " ").trim();
+    var scientificName = latin || (details && latinNameIn(details.extract || "")) || "";
+    var key = normalizeTitle(name);
+    if (!name || !isValidBirdBinomial(scientificName) || hasExcludedWildlifeDescription(details) || taxonomyPattern.test(name) || name.indexOf(":") !== -1 || coreNames.has(key) || coreLatinNames.has(scientificName.toLocaleLowerCase("uz")) || /^\d+$/.test(name)) return;
+    if (!additionsByName.has(key)) {
+      additionsByName.set(key, {
+        name: name, latin: scientificName, category: "O'zbekiston yovvoyi qushlari", breeds: "",
+        description: "", img: "", diet: dietForBird({ category: "O'zbekiston yovvoyi qushlari", name: name })
+      });
+    }
+    var bird = additionsByName.get(key);
+    if (!bird.latin && scientificName) bird.latin = scientificName;
+    if (details) {
+      if (details.extract) bird.description = details.extract.trim();
+      if (details.thumbnail && details.thumbnail.source) bird.img = details.thumbnail.source;
+    }
+  }
+
+  var parseUrl = apiUrl(uzApiBase, {
+    action: "parse", page: "Oʻzbekiston qushlari roʻyxati", prop: "links|wikitext"
+  });
+  var parseRequest = fetch(parseUrl, { referrerPolicy: "no-referrer" }).then(function (response) {
+    if (!response.ok) throw new Error("Uzbek Wikipedia parse request failed");
+    return response.json();
+  }).then(function (data) {
+    var parsed = data.parse || {};
+    var wikiText = parsed.wikitext && (parsed.wikitext["*"] || parsed.wikitext);
+    if (typeof wikiText === "string") parseSpeciesRows(wikiText);
+  });
+
+  function fetchLinkedPages(continuation) {
+    var params = {
+      action: "query", generator: "links", titles: "Oʻzbekiston qushlari roʻyxati",
+      gpllimit: "500", prop: "pageimages|extracts", exintro: "1", explaintext: "1",
+      exsentences: "2", piprop: "thumbnail", pithumbsize: "500"
+    };
+    if (continuation) params.gplcontinue = continuation;
+    return fetch(apiUrl(uzApiBase, params), { referrerPolicy: "no-referrer" }).then(function (response) {
+      if (!response.ok) throw new Error("Uzbek Wikipedia bird request failed");
+      return response.json();
+    }).then(function (data) {
+      var pages = data.query && data.query.pages ? Object.values(data.query.pages) : [];
+      pages.forEach(function (page) {
+        if (page.missing !== undefined || page.ns !== 0 || !page.title || hasExcludedWildlifeDescription(page)) return;
+        var latin = latinNameIn(page.extract || "");
+        if (isValidBirdBinomial(latin)) addWildBird(page.title, page, latin);
+      });
+      if (data.continue && data.continue.gplcontinue) return fetchLinkedPages(data.continue.gplcontinue);
+    });
+  }
+
+  return Promise.allSettled([parseRequest, fetchLinkedPages()]).then(function (results) {
+    results.forEach(function (result) {
+      if (result.status === "rejected") console.warn("A wild-bird source could not be loaded:", result.reason);
+    });
+    allBirds = allBirds.concat(Array.from(additionsByName.values()));
+    renderBirds();
+  }).catch(function (error) {
+    console.warn("Uzbek wild bird list could not be loaded:", error);
+    allBirds = allBirds.concat(Array.from(additionsByName.values()));
+    renderBirds();
+  });
+}
+
+searchInput.addEventListener("input", renderBirds);
+catFilter.addEventListener("change", renderBirds);
+renderBirds();
+Promise.all([loadCoreImages(), loadWildBirds()]).then(renderBirds);
+</script>
+</body>
+</html>
